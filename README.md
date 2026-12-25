@@ -145,6 +145,20 @@ This registers the PayPal webhook and pulls open disputes into the demo pool. Pu
 
 After that, every case sends you one message with one button. If Rebuttal needs a tracking number, reply with it in plain text (e.g. `USPS 9400111202555842761025`). Without Telegram, the same message and button appear on the case page under "What the seller sees".
 
+## How it was built
+
+**1. Testing PayPal's sandbox.** Before any app code, small scripts tried each PayPal call the idea depended on. They showed that evidence can be submitted by API, but that an app can't open a dispute by itself. That is why the demo uses a pool of disputes filed in advance. The notes are in [`docs/SANDBOX_NOTES.md`](docs/SANDBOX_NOTES.md).
+
+**2. The rules before the AI.** The policy engine and the ground-check were written as ordinary code with tests, before the model was connected. The model makes a recommendation and this code decides what is allowed.
+
+**3. The pipeline.** Fact gathering, analysis, approval, execution and the deadline check were then joined together, with every step saved to a timeline.
+
+**4. Safety tests.** Tests cover approval links, repeated webhooks and prompt injection. One replaces the model with a fully compromised one and checks that nothing is sent to PayPal.
+
+**5. Fixing it on the live sandbox.** Real webhooks failed the signature check until the original bytes of the event were used instead of a rebuilt copy. Diagnostic pages were added to find problems like that.
+
+**6. A more realistic story.** Scenario A became "the seller forgot to add tracking". The seller replies with a tracking number, Rebuttal adds it to PayPal and the case is assessed again.
+
 ## Project layout
 
 ```
